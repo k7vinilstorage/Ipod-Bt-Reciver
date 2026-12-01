@@ -1,0 +1,16 @@
+Package: local.a2dpsink
+Version: 0.4.9
+Architecture: iphoneos-arm
+Maintainer: local
+Installed-Size: 468
+Depends: firmware (>= 6.0)
+Filename: debs/local.a2dpsink_0.4.9_iphoneos-arm.deb
+Size: 162260
+MD5sum: 63b32cb3aea82a5eada729793ed2fa51
+SHA1: cff9822471f2b413acb02f154c72a6dd03aa40f0
+SHA256: a0d7a49cd8e1ad53b7a872475f8ee5c5dd49c2a3f1ad98e943bc10b586edc6c7
+Section: Utilities
+Description: Turns an iPod touch 5 into a Bluetooth audio receiver (A2DP sink with AVRCP). Built on BTstack.
+Author: local
+Name: BT Receiver (A2DP Sink)
+
