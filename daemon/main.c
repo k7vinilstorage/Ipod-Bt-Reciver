@@ -11,10 +11,10 @@
  * more than a few seconds it exits; launchd starts it again and it goes back to waiting.
  * One process = at most one Bluetooth session, so every session starts from a clean state.
  *
- * "Keep music service running" (settings file): the receiver is the iPod's playing music
- * app all the time, Bluetooth on or off (sink.c). It starts with the process, before
- * Bluetooth, so a waiting daemon already plays when the car's head unit connects; the
- * restart after power loss happens while the car is off.
+ * "Keep music service running" (settings file): while external power is connected the
+ * receiver is the iPod's playing music app (sink.c), starting the moment power comes on,
+ * before Bluetooth, so the car's head unit finds a playing iPod. On battery it leaves
+ * iOS audio alone.
  *
  * Usage: a2dpsinkd [-f] [-d]
  *   -f  run even if the enabled flag is missing (manual testing over SSH)
@@ -106,6 +106,8 @@ static int shutting_down;
 static int bluetooth_started;
 static int hci_working;
 static uint32_t power_lost_since_ms;
+static uint32_t power_gone_since_ms;     // for the music service (with or without Bluetooth)
+static int      power_seen;              // had external power since this process started
 static char local_name[64] = SINK_DEFAULT_NAME;
 
 // settings (written by the app)
@@ -443,8 +445,17 @@ static void evaluate(void){
     read_power(&external, &battery);
     int wanted = !setting_only_when_charging || external;
 
-    // Now Playing and the music service work with or without Bluetooth
-    sink_set_power_state(external, battery);
+    // Now Playing and the music service work with or without Bluetooth. The music service
+    // only runs with external power; it keeps going through short drops (engine cranking).
+    uint32_t now_ms = btstack_run_loop_get_time_ms();
+    if (external){
+        power_seen = 1;
+        power_gone_since_ms = 0;
+    } else if (power_seen && power_gone_since_ms == 0){
+        power_gone_since_ms = now_ms ? now_ms : 1;
+    }
+    int powered = external || (power_gone_since_ms && now_ms - power_gone_since_ms < POWER_LOSS_GRACE_MS);
+    sink_set_power_state(powered, battery);
     sink_set_media_controls(setting_media_controls);
     sink_set_music_service(setting_music_service);
 
@@ -607,8 +618,7 @@ int main(int argc, const char * argv[]){
         start_bluetooth();
         btstack_run_loop_set_timer(&poll_timer, POLL_INTERVAL_MS);
     } else {
-        printf("a2dpsinkd: 'only while charging' is on and there is no external power, waiting%s\n",
-               setting_music_service ? " (music service running)" : "");
+        printf("a2dpsinkd: 'only while charging' is on and there is no external power, waiting\n");
         sink_status_set_state(SINK_STATE_WAITING_POWER);
         btstack_run_loop_set_timer(&poll_timer, IDLE_POLL_INTERVAL_MS);
     }

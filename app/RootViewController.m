@@ -189,7 +189,7 @@ enum { AlertRename = 1, AlertForget = 2 };
         return @"Running (silent)";
     }
     if ([service isEqualToString:@"yielded"]) return @"Paused, another app plays";
-    if ([service isEqualToString:@"battery"]) return @"Paused, battery low";
+    if ([service isEqualToString:@"waiting_power"]) return @"Waiting for charger";
     return @"Off";
 }
 
@@ -323,7 +323,7 @@ enum { AlertRename = 1, AlertForget = 2 };
         } else if ([media isEqualToString:@"unavailable"]) {
             note = @"\u26A0\uFE0F Lock Screen & Car Controls aren't available on this iOS version; the receiver itself keeps working.\n\n";
         }
-        return [note stringByAppendingString:@"Only While Charging: the receiver turns on when the iPod is connected to power (charger, computer or dock) and hands Bluetooth back to iOS 5 seconds after it is unplugged.\n\nReconnect Automatically: connects back to the last phone when the receiver starts and after the connection was lost.\n\nAuto Play on Connect: tells the phone to start playing as soon as it connects (if it isn't playing already).\n\nLock Screen & Car Controls: shows the track on the lock screen and lets the car head unit's play/pause and next/previous buttons control the phone over Bluetooth, instead of the iPod's own Music app.\n\nKeep Music Service Running: the receiver stays the iPod's playing music app all the time, also while Bluetooth is off. It plays silence and shows \"BT Receiver – Waiting for phone\" until the phone's music comes in. A car head unit then finds a playing iPod the moment it is plugged in and switches its sound on right away. Needs Lock Screen & Car Controls. Uses about as much battery as playing music with the screen off: without a charger it gives way to other audio apps, and it pauses below 20 % battery until the iPod is charging again."];
+        return [note stringByAppendingString:@"Only While Charging: the receiver turns on when the iPod is connected to power (charger, computer or dock) and hands Bluetooth back to iOS 5 seconds after it is unplugged.\n\nReconnect Automatically: connects back to the last phone when the receiver starts and after the connection was lost.\n\nAuto Play on Connect: tells the phone to start playing as soon as it connects (if it isn't playing already).\n\nLock Screen & Car Controls: shows the track on the lock screen and lets the car head unit's play/pause and next/previous buttons control the phone over Bluetooth, instead of the iPod's own Music app.\n\nKeep Music Service Running: while the iPod is charging (in the car), the receiver stays the iPod's playing music app, also before the phone connects. It plays silence and shows \"BT Receiver – Waiting for phone\" until the phone's music comes in, so a car head unit finds a playing iPod the moment it is plugged in. On battery it leaves the iPod's audio alone. Needs Lock Screen & Car Controls."];
     }
     return nil;
 }

@@ -87,7 +87,7 @@ Then, inside this folder:
 make package FINALPACKAGE=1
 ```
 
-This produces `packages/local.a2dpsink_0.4.8_iphoneos-arm.deb`.
+This produces `packages/local.a2dpsink_0.4.9_iphoneos-arm.deb`.
 
 ## Install
 
@@ -155,18 +155,15 @@ kept awake. The screen can turn off, but the device won't sleep, so keep it plug
 
   This part is isolated from the receiver: if it can't start on your iPod (or crashes), it
   switches itself off, the app shows a warning, and Bluetooth audio keeps working.
-- **Keep Music Service Running** (off by default): the receiver stays the iPod's *playing*
-  music app all the time, also while Bluetooth is off (Only While Charging, car switched off).
-  It plays silence and shows **BT Receiver – Waiting for phone** until the phone's music
-  comes in, which then follows the silence without a gap. Some head units decide at the
-  moment the iPod is plugged in (ignition on) whether there is a playing iPod; they showed
-  *no file* and kept their sound off until next was pressed. With this switch they find a
-  playing iPod right away. Needs **Lock Screen & Car Controls**.
-
-  It costs about as much battery as playing music with the screen off. Without a charger it
-  gives way when another audio app starts playing and comes back when power is connected,
-  and it pauses itself below 20 % battery until the iPod is charging again (a flat battery
-  would also mean jailbreaking again). The app's *Music Service* line shows what it is doing.
+- **Keep Music Service Running** (off by default): while the iPod has external power (in
+  the car), the receiver is the iPod's *playing* music app from the moment power comes on,
+  before Bluetooth and the phone are up. It plays silence and shows **BT Receiver – Waiting
+  for phone** until the phone's music comes in, which then follows the silence without a
+  gap. Some head units decide when the iPod is plugged in (ignition on) whether there is a
+  playing iPod; they showed *no file* and kept their sound off until next was pressed.
+  Needs **Lock Screen & Car Controls**. On battery it leaves the iPod's audio alone (until
+  0.4.8 it ran around the clock, which drained the battery and could leave the iPod's own
+  sound and volume indicator not working). The app's *Music Service* line shows its state.
 - **Name** and **Forget Paired Devices**.
 
 ## Audio quality tips

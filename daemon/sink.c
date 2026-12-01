@@ -127,18 +127,18 @@ static int audio_configured;         // the driver has a format and our playback
 
 // --- music service state (logic further down, after the audio pipeline) ---
 
-#define MUSIC_SERVICE_MIN_BATTERY  20       // percent: below this, without a charger, it stops
-
 static int      music_service;
 static int      music_yielded;       // another app took the audio while no phone was connected, on battery
 static int      external_power = 1;
-static int      battery_stop;        // battery low and no charger
 static uint32_t silence_rate = 44100;          // the last phone stream's sample rate
 static uint32_t placeholder_since;
 
-// the music service wants the queue playing (silence while no phone audio plays)
+// The music service wants the queue playing (silence while no phone audio plays). Only with
+// external power (in the car): on battery iOS audio is left alone entirely. Holding it 24/7
+// drained the battery and was the likely cause of the iPod's own sound / volume indicator
+// stopping working after long use.
 static int music_silence_wanted(void){
-    return music_service && !battery_stop && !music_yielded;
+    return music_service && external_power && !music_yielded;
 }
 
 // --- auto reconnect ---
@@ -1151,7 +1151,7 @@ static void media_processing_close(void){
 
 static const char * music_service_state(void){
     if (!music_service) return "off";
-    if (battery_stop)   return "battery";
+    if (!external_power) return "waiting_power";
     if (music_yielded)  return "yielded";
     return "running";
 }
@@ -1638,24 +1638,15 @@ void sink_set_music_service(int enabled){
 }
 
 void sink_set_power_state(int on_external_power, int battery_percent){
+    UNUSED(battery_percent);
     on_external_power = on_external_power ? 1 : 0;
-    int stop = battery_stop;
-    if (on_external_power) stop = 0;
-    else if (battery_percent >= 0 && battery_percent < MUSIC_SERVICE_MIN_BATTERY) stop = 1;
-    if (on_external_power == external_power && stop == battery_stop) return;
-    int power_connected = on_external_power && !external_power;
+    if (on_external_power == external_power) return;
     external_power = on_external_power;
-    if (stop != battery_stop){
-        battery_stop = stop;
-        if (music_service && stop){
-            log_info("music service: battery at %d%% and no charger, pausing it until the iPod is charging", battery_percent);
-        } else if (music_service){
-            log_info("music service: charging, running again");
-        }
+    if (music_service){
+        log_info("music service: %s", external_power ? "external power, playing (silence until the phone's audio comes)"
+                                                     : "no external power, leaving the iPod's audio alone");
     }
     if (!music_service && !music_yielded) return;
-    // ignition on: for the head unit that is connecting now the stand-in "track" starts now
-    if (power_connected && published_kind == PUBLISHED_PLACEHOLDER) placeholder_since = now_ms();
     music_service_update();
 }
 
